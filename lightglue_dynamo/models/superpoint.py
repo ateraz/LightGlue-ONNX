@@ -114,7 +114,18 @@ class SuperPoint(nn.Module):
         self.convDa = nn.Conv2d(c4, c5, kernel_size=3, stride=1, padding=1)
         self.convDb = nn.Conv2d(c5, self.descriptor_dim, kernel_size=1, stride=1, padding=0)
 
-        self.load_state_dict(torch.hub.load_state_dict_from_url(self.weights_url))
+        from lightglue_dynamo.models.state_dict import filter_state_dict
+        state_dict = torch.load("../models/matcher.pth", map_location="cpu")["model"]
+        
+        # Process weights for detector
+        detector_dict = filter_state_dict(
+            state_dict.copy(),
+            remove_prefixes=["matcher."],
+            rename_mappings={"extractor.": ""}
+        )
+        self.load_state_dict(detector_dict)
+
+        # self.load_state_dict(torch.hub.load_state_dict_from_url(self.weights_url))
 
     def forward(
         self,

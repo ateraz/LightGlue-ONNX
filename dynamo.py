@@ -153,6 +153,7 @@ def infer(
 
     raw_images = [left_image_path, right_image_path]
     raw_images = [cv2.resize(cv2.imread(str(i)), (width, height)) for i in raw_images]
+    # raw_images[1] = cv2.rotate(raw_images[1], cv2.ROTATE_90_COUNTERCLOCKWISE)
     images = np.stack(raw_images)
     match extractor_type:
         case Extractor.superpoint:
@@ -165,7 +166,7 @@ def infer(
     session_options.enable_profiling = profile
     # session_options.optimized_model_filepath = "weights/ort_optimized.onnx"
 
-    providers = [("CPUExecutionProvider", {})]
+    providers = [("CoreMLExecutionProvider", {}), ("CPUExecutionProvider", {})]
     if device == InferenceDevice.cuda:
         providers.insert(0, ("CUDAExecutionProvider", {}))
     elif device == InferenceDevice.tensorrt:

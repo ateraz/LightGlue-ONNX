@@ -200,7 +200,16 @@ class LightGlue(nn.Module):
             torch.Tensor([self.confidence_threshold(i) for i in range(n)]),
         )
 
-        state_dict = torch.hub.load_state_dict_from_url(url)
+        from lightglue_dynamo.models.state_dict import filter_state_dict
+        model_dict = torch.load("../models/matcher.pth", map_location="cpu")["model"]
+        
+        # Process weights for detector
+        state_dict = filter_state_dict(
+            model_dict.copy(),
+            remove_prefixes=["extractor."],
+            rename_mappings={"matcher.": ""}
+        )
+        # state_dict = torch.hub.load_state_dict_from_url(url)
 
         # rename old state dict entries
         for i in range(n):
